@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Stress Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Student Stress Level Analysis</h2>
+
+<form onsubmit="return analyze()">
+
+<input type="number" id="study" placeholder="Study Hours" required>
+
+<input type="number" id="sleep" placeholder="Sleep Hours" required>
+
+<input type="number" id="assign" placeholder="Assignment Pressure (1-10)" required>
+
+<input type="number" id="exam" placeholder="Exam Fear (1-10)" required>
+
+<button type="submit">Analyze Stress</button>
+
+</form>
+
+<h3 id="result"></h3>
+
+<h3 id="tips"></h3>
+
+<canvas id="barChart"></canvas>
+
+<br>
+
+<canvas id="pieChart"></canvas>
+
+<h3>Stress History</h3>
+
+<table border="1" id="history">
+
+<tr>
+<th>Date</th>
+<th>Score</th>
+<th>Level</th>
+</tr>
+
+</table>
+
+</div>
+
+<script>
+
+let barChart;
+let pieChart;
+
+function analyze(){
+
+let study=parseInt(document.getElementById("study").value);
+let sleep=parseInt(document.getElementById("sleep").value);
+let assign=parseInt(document.getElementById("assign").value);
+let exam=parseInt(document.getElementById("exam").value);
+
+let stress=(study+assign+exam)-sleep;
+
+let level="";
+let tip="";
+
+if(stress<=5){
+
+level="Low Stress 😊";
+
+tip="Great! You are managing your studies well. Maintain a healthy routine and continue balancing study and relaxation.";
+
+}
+
+else if(stress<=10){
+
+level="Moderate Stress 😐";
+
+tip="Try taking small breaks while studying. Maintain proper sleep and plan your assignments earlier.";
+
+}
+
+else{
+
+level="High Stress 😟";
+
+tip="Your stress level is high. Consider meditation, exercise, talking to friends, and improving time management.";
+
+}
+
+document.getElementById("result").innerHTML="Stress Level: "+level;
+
+document.getElementById("tips").innerHTML="Suggestion: "+tip;
+
+
+let date=new Date().toLocaleDateString();
+
+let table=document.getElementById("history");
+
+let row=table.insertRow();
+
+row.insertCell(0).innerHTML=date;
+row.insertCell(1).innerHTML=stress;
+row.insertCell(2).innerHTML=level;
+
+
+if(barChart){
+barChart.destroy();
+}
+
+if(pieChart){
+pieChart.destroy();
+}
+
+
+barChart=new Chart(document.getElementById("barChart"),{
+
+type:'bar',
+
+data:{
+labels:["Study","Sleep","Assignment","Exam"],
+datasets:[{
+label:"Stress Factors",
+data:[study,sleep,assign,exam]
+}]
+}
+
+});
+
+
+pieChart=new Chart(document.getElementById("pieChart"),{
+
+type:'pie',
+
+data:{
+labels:["Study","Sleep","Assignment","Exam"],
+datasets:[{
+data:[study,sleep,assign,exam]
+}]
+}
+
+});
+
+return false;
+
+}
+
+</script>
+
+</body>
+
+</html>
